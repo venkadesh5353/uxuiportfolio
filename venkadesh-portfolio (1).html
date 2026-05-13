@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Venkadesh G — UI/UX Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bone: #F4F1EA; --carbon: #0E0E0E; --graphite: #1A1A1A;
+    --graphite-2: #242424; --graphite-3: #2E2E2E;
+    --dusk: #6B6B62; --dusk-light: #9A9A8E; --signal: #E8A83E;
+    --w60: rgba(244,241,234,0.6); --w80: rgba(244,241,234,0.82);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--carbon); color: var(--bone); font-family: 'DM Sans', sans-serif; font-weight: 300; font-size: 16px; line-height: 1.7; overflow-x: hidden; }
+  @media (hover: hover) { body, a, button, .project-row, .process-step, .skill-cluster { cursor: none; } }
+
+  /* CURSOR */
+  #cursor { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; mix-blend-mode: difference; }
+  #cursor-dot { width: 8px; height: 8px; background: var(--bone); border-radius: 50%; position: absolute; transform: translate(-50%,-50%); transition: width .2s, height .2s, opacity .2s; }
+  #cursor-ring { width: 36px; height: 36px; border: 1px solid rgba(244,241,234,0.4); border-radius: 50%; position: absolute; transform: translate(-50%,-50%); transition: width .35s cubic-bezier(.16,1,.3,1), height .35s cubic-bezier(.16,1,.3,1), border-color .2s; }
+  body.cursor-hover #cursor-dot { width: 0; height: 0; opacity: 0; }
+  body.cursor-hover #cursor-ring { width: 60px; height: 60px; border-color: var(--signal); }
+  #cursor-label { position: absolute; left: 22px; top: -6px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--signal); white-space: nowrap; opacity: 0; font-family: 'Syne', sans-serif; font-weight: 700; transition: opacity .2s; }
+  body.cursor-hover #cursor-label { opacity: 1; }
+  @media (hover: none) { #cursor { display: none; } }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 28px 60px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(to bottom, rgba(14,14,14,0.95) 0%, transparent 100%); transition: background .3s, border-bottom .3s; }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--bone); text-decoration: none; }
+  .nav-logo span { color: var(--signal); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-size: 13px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--dusk-light); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--bone); }
+  .nav-cta { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--carbon); background: var(--signal); padding: 10px 22px; border-radius: 2px; text-decoration: none; transition: opacity .2s; }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* HERO */
+  #hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 60px 80px; position: relative; overflow: hidden; }
+  .hero-bg-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(80px, 18vw, 260px); color: rgba(244,241,234,0.025); white-space: nowrap; pointer-events: none; user-select: none; letter-spacing: -0.04em; }
+  .hero-status { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dusk-light); margin-bottom: 40px; opacity: 0; animation: fadeUp .8s .2s forwards; }
+  .hero-status-dot { width: 6px; height: 6px; background: #4ADE80; border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(74,222,128,.4); } 50% { box-shadow: 0 0 0 5px rgba(74,222,128,0); } }
+  .hero-h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(42px, 7.5vw, 108px); line-height: .96; letter-spacing: -0.03em; color: var(--bone); max-width: 900px; opacity: 0; animation: fadeUp .9s .4s forwards; }
+  .hero-h1 em { font-style: italic; font-weight: 400; color: var(--w60); }
+  .hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 56px; gap: 40px; flex-wrap: wrap; opacity: 0; animation: fadeUp .8s .7s forwards; }
+  .hero-sub { font-size: clamp(14px, 1.4vw, 17px); font-weight: 300; line-height: 1.6; color: var(--w60); max-width: 480px; }
+  .hero-sub strong { color: var(--bone); font-weight: 500; }
+  .hero-cta-group { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .btn-primary { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--carbon); background: var(--bone); padding: 16px 32px; border-radius: 2px; text-decoration: none; transition: background .2s; white-space: nowrap; display: inline-block; }
+  .btn-primary:hover { background: var(--signal); }
+  .btn-ghost { font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--dusk-light); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: color .2s; }
+  .btn-ghost:hover { color: var(--bone); }
+  .btn-ghost .arrow { font-size: 16px; transition: transform .2s; display: inline-block; }
+  .btn-ghost:hover .arrow { transform: translateX(4px); }
+  .hero-scroll-hint { position: absolute; bottom: 80px; right: 60px; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; animation: fadeIn 1s 1.4s forwards; }
+  .hero-scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, transparent, var(--dusk)); animation: scrollLineAnim 2s 1.4s infinite; }
+  @keyframes scrollLineAnim { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  .scroll-text { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--dusk); writing-mode: vertical-rl; }
+
+  /* MARQUEE */
+  .marquee-strip { border-top: 1px solid var(--graphite-3); border-bottom: 1px solid var(--graphite-3); padding: 18px 0; overflow: hidden; }
+  .marquee-inner { display: flex; white-space: nowrap; animation: marquee 22s linear infinite; }
+  .marquee-item { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--dusk); padding: 0 40px; flex-shrink: 0; }
+  .marquee-item.accent { color: var(--signal); }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* SECTIONS */
+  section { padding: 140px 60px; }
+  .section-label { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--signal); margin-bottom: 20px; display: block; }
+  .section-h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(32px, 5vw, 64px); line-height: 1.0; letter-spacing: -0.02em; color: var(--bone); }
+
+  /* MANIFESTO */
+  #manifesto { background: var(--graphite); border-top: 1px solid var(--graphite-3); border-bottom: 1px solid var(--graphite-3); }
+  .manifesto-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
+  .manifesto-number { font-family: 'Syne', sans-serif; font-size: 120px; font-weight: 800; line-height: 1; color: var(--graphite-3); letter-spacing: -0.04em; margin-bottom: 24px; user-select: none; }
+  .manifesto-quote { font-family: 'Syne', sans-serif; font-size: clamp(20px, 2.8vw, 34px); font-weight: 700; line-height: 1.3; color: var(--bone); margin-bottom: 32px; letter-spacing: -0.01em; }
+  .manifesto-quote span { color: var(--signal); }
+  .manifesto-body { font-size: 16px; font-weight: 300; line-height: 1.8; color: var(--w60); max-width: 560px; }
+  .manifesto-body + .manifesto-body { margin-top: 16px; }
+  .manifesto-body strong { color: var(--w80); font-weight: 500; }
+
+  /* WORK */
+  #work { background: var(--carbon); }
+  .work-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 64px; flex-wrap: wrap; gap: 20px; }
+  .work-count { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dusk); margin-top: 12px; }
+  .work-link-all { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dusk-light); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: color .2s; }
+  .work-link-all:hover { color: var(--signal); }
+  .projects-grid { display: flex; flex-direction: column; }
+  .project-row { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 40px; padding: 32px 0; border-bottom: 1px solid var(--graphite-3); text-decoration: none; color: inherit; position: relative; z-index: 0; overflow: hidden; }
+  .project-row::before { content: ''; position: absolute; left: -60px; right: -60px; top: 0; bottom: 0; background: var(--graphite); opacity: 0; transition: opacity .25s; z-index: -1; }
+  .project-row:hover::before { opacity: 1; }
+  .proj-index { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; color: var(--dusk); letter-spacing: .1em; }
+  .proj-tags { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .proj-tag { font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--dusk); background: var(--graphite-2); padding: 3px 10px; border-radius: 2px; }
+  .proj-title { font-family: 'Syne', sans-serif; font-size: clamp(18px, 2.2vw, 26px); font-weight: 700; color: var(--bone); letter-spacing: -0.01em; margin-bottom: 6px; line-height: 1.2; transition: color .2s; }
+  .project-row:hover .proj-title { color: var(--signal); }
+  .proj-hook { font-size: 14px; color: var(--dusk-light); line-height: 1.5; max-width: 500px; }
+  .proj-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .proj-platform { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dusk); white-space: nowrap; }
+  .proj-arrow { width: 44px; height: 44px; border: 1px solid var(--graphite-3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--dusk-light); transition: border-color .2s, color .2s, transform .2s; }
+  .project-row:hover .proj-arrow { border-color: var(--signal); color: var(--signal); transform: rotate(-45deg); }
+
+  /* PROCESS */
+  #process { background: var(--graphite); border-top: 1px solid var(--graphite-3); }
+  .process-inner { max-width: 1100px; margin: 0 auto; }
+  .process-header { margin-bottom: 80px; }
+  .process-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+  .process-step { padding: 32px 24px; background: var(--graphite-2); position: relative; overflow: hidden; transition: background .2s; }
+  .process-step:hover { background: var(--graphite-3); }
+  .process-step::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--signal); transform: scaleX(0); transform-origin: left; transition: transform .3s .1s; }
+  .process-step:hover::after { transform: scaleX(1); }
+  .ps-num { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--signal); margin-bottom: 28px; display: block; }
+  .ps-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--bone); margin-bottom: 10px; line-height: 1.3; }
+  .ps-question { font-size: 12px; font-style: italic; color: var(--dusk-light); margin-bottom: 14px; }
+  .ps-desc { font-size: 12px; line-height: 1.7; color: var(--dusk); }
+
+  /* SKILLS */
+  #skills { background: var(--carbon); }
+  .skills-inner { max-width: 1100px; margin: 0 auto; }
+  .skills-header { margin-bottom: 80px; }
+  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .skill-cluster { padding: 48px 40px; background: var(--graphite); position: relative; }
+  .skill-cluster::before { content: attr(data-num); position: absolute; top: 24px; right: 24px; font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; color: var(--graphite-3); letter-spacing: .1em; }
+  .sc-heading { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--signal); margin-bottom: 12px; }
+  .sc-tagline { font-size: 15px; font-weight: 300; font-style: italic; color: var(--w60); margin-bottom: 32px; line-height: 1.5; }
+  .sc-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sc-pill { font-size: 11px; font-weight: 400; letter-spacing: .04em; border: 1px solid var(--graphite-3); color: var(--dusk-light); padding: 5px 13px; border-radius: 2px; transition: border-color .2s, color .2s; }
+  .skill-cluster:hover .sc-pill { border-color: var(--signal); color: var(--bone); }
+
+  /* ABOUT */
+  #about { background: var(--graphite); border-top: 1px solid var(--graphite-3); border-bottom: 1px solid var(--graphite-3); }
+  .about-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+
+  .about-body { font-size: 15px; font-weight: 300; line-height: 1.85; color: var(--w60); }
+  .about-body + .about-body { margin-top: 18px; }
+  .about-body strong { color: var(--bone); font-weight: 500; }
+  .about-tools { margin-top: 40px; }
+  .about-tools-label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--dusk); margin-bottom: 14px; }
+  .about-tools-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-chip { font-size: 11px; letter-spacing: .04em; border: 1px solid var(--graphite-3); color: var(--dusk-light); padding: 6px 14px; border-radius: 2px; }
+
+  /* RESUME */
+  #resume { background: var(--carbon); border-top: 1px solid var(--graphite-3); }
+  .resume-inner { max-width: 1100px; margin: 0 auto; }
+  .resume-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 80px; flex-wrap: wrap; gap: 20px; }
+  .resume-download { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--carbon); background: var(--signal); padding: 12px 24px; border-radius: 2px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: opacity .2s; white-space: nowrap; }
+  .resume-download:hover { opacity: 0.85; }
+  .resume-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 2px; }
+  .resume-block { background: var(--graphite); padding: 40px; }
+  .resume-block-full { background: var(--graphite); padding: 40px; margin-bottom: 2px; }
+  .rb-label { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--signal); margin-bottom: 28px; display: block; }
+  .exp-item { margin-bottom: 36px; }
+  .exp-item:last-child { margin-bottom: 0; }
+  .exp-role { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--bone); letter-spacing: -0.01em; margin-bottom: 4px; line-height: 1.3; }
+  .exp-org { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--signal); margin-bottom: 14px; }
+  .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .exp-bullets li { font-size: 13px; color: var(--dusk-light); line-height: 1.65; padding-left: 18px; position: relative; }
+  .exp-bullets li::before { content: '—'; position: absolute; left: 0; color: var(--dusk); }
+  .edu-item { margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--graphite-3); }
+  .edu-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .edu-degree { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--bone); letter-spacing: -0.01em; margin-bottom: 4px; }
+  .edu-school { font-size: 13px; color: var(--dusk-light); margin-bottom: 4px; }
+  .edu-year { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dusk); }
+  .rs-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .rs-col-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dusk); margin-bottom: 14px; }
+  .rs-tags { display: flex; flex-direction: column; }
+  .rs-tag { font-size: 12px; color: var(--dusk-light); padding: 8px 0; border-bottom: 1px solid var(--graphite-3); }
+  .rs-tag:last-child { border-bottom: none; }
+  .summary-text { font-size: 15px; font-weight: 300; line-height: 1.85; color: var(--w60); max-width: 760px; }
+  .summary-text strong { color: var(--w80); font-weight: 500; }
+
+  /* CONTACT */
+  #contact { background: var(--carbon); }
+  .contact-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+  .contact-eyebrow { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--signal); margin-bottom: 24px; display: block; }
+  .contact-h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(36px, 6vw, 80px); line-height: .96; letter-spacing: -0.03em; color: var(--bone); margin-bottom: 32px; }
+  .contact-sub { font-size: 16px; font-weight: 300; color: var(--w60); line-height: 1.7; max-width: 520px; margin: 0 auto 56px; }
+  .contact-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .contact-link { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--dusk-light); text-decoration: none; border: 1px solid var(--graphite-3); padding: 14px 24px; border-radius: 2px; transition: border-color .2s, color .2s; }
+  .contact-link:hover { border-color: var(--signal); color: var(--signal); }
+  .contact-link.primary-link { background: var(--bone); color: var(--carbon); border-color: var(--bone); font-weight: 700; }
+  .contact-link.primary-link:hover { background: var(--signal); border-color: var(--signal); color: var(--carbon); }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--graphite-3); padding: 32px 60px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer-left { font-size: 12px; color: var(--dusk); letter-spacing: .04em; }
+  .footer-left strong { color: var(--dusk-light); font-weight: 500; }
+  .footer-right { display: flex; gap: 28px; }
+  .footer-link { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dusk); text-decoration: none; transition: color .2s; }
+  .footer-link:hover { color: var(--bone); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* RESPONSIVE — single consolidated block */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    #hero { padding: 0 24px 60px; }
+    .hero-scroll-hint { display: none; }
+    .manifesto-inner { grid-template-columns: 1fr; gap: 32px; }
+    .manifesto-number { font-size: 80px; margin-bottom: 8px; }
+    .process-grid { grid-template-columns: 1fr 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .about-inner { grid-template-columns: 1fr; gap: 48px; }
+    .project-row { grid-template-columns: 40px 1fr; }
+    .proj-right { display: none; }
+    .project-row::before { left: -24px; right: -24px; }
+    .resume-grid { grid-template-columns: 1fr; }
+    .rs-cols { grid-template-columns: 1fr 1fr; }
+    footer { padding: 24px; }
+  }
+  @media (max-width: 540px) {
+    .hero-bottom { flex-direction: column; align-items: flex-start; }
+    .process-grid { grid-template-columns: 1fr; }
+    .rs-cols { grid-template-columns: 1fr; }
+    .contact-actions { flex-direction: column; align-items: stretch; }
+    .contact-actions .contact-link { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"><div id="cursor-dot"></div><div id="cursor-ring"></div><span id="cursor-label">View</span></div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="#hero" class="nav-logo">V<span>.</span>G</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#resume">Resume</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="mailto:venkadesh.uiux5353@gmail.com" class="nav-cta">Let's talk</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-text" aria-hidden="true">DESIGN</div>
+  <div class="hero-status">
+    <div class="hero-status-dot"></div>
+    Available for full-time roles &amp; freelance · Coimbatore / Remote
+  </div>
+  <h1 class="hero-h1">Design is a<br/><span style="color:var(--signal)">question,</span> <em>not</em><br/>an answer.</h1>
+  <div class="hero-bottom">
+    <p class="hero-sub">
+      <strong>Venkadesh G</strong> — UI/UX Designer who turns ambiguous problems into interfaces people actually use. I start with what users do, not what they say they do.
+    </p>
+    <div class="hero-cta-group">
+      <a href="#work" class="btn-primary">See the work</a>
+      <a href="#about" class="btn-ghost">About me <span class="arrow">→</span></a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint" aria-hidden="true">
+    <div class="hero-scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip" aria-hidden="true">
+  <div class="marquee-inner">
+    <span class="marquee-item">User Research</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Information Architecture</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Figma</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Usability Testing</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">High-Fidelity Design</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Prototyping</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Design Systems</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Responsive Web</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">User Research</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Information Architecture</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Figma</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Usability Testing</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">High-Fidelity Design</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Prototyping</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Design Systems</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Responsive Web</span><span class="marquee-item accent">·</span>
+  </div>
+</div>
+
+<!-- MANIFESTO -->
+<section id="manifesto">
+  <div class="manifesto-inner">
+    <div class="manifesto-left reveal">
+      <div class="manifesto-number" aria-hidden="true">01</div>
+      <span class="section-label">Manifesto</span>
+    </div>
+    <div class="manifesto-right">
+      <div class="manifesto-quote reveal">"Good design <span>disappears.</span><br/>Bad design becomes<br/>the product."</div>
+      <p class="manifesto-body reveal reveal-delay-1">I'm Venkadesh — a UI/UX designer who believes the best interfaces are the ones users never have to think about. My work lives at the intersection of <strong>research rigour and visual precision</strong>: I start with what users actually do (not what they say they do), and I end with interfaces that make the right action feel obvious.</p>
+      <p class="manifesto-body reveal reveal-delay-2">Trained in design thinking and fluent in Figma, I'm looking for a team that cares as much about the <strong>why behind a component</strong> as the component itself. Clean files. Annotated specs. Decisions I can defend in a critique.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="work-header reveal">
+    <div>
+      <span class="section-label">Selected Work</span>
+      <h2 class="section-h2">Case Studies</h2>
+      <p class="work-count">03 Projects · 2025–2026</p>
+    </div>
+    <a href="https://www.behance.net/venkadeshg" class="work-link-all" target="_blank" rel="noopener">View all on Behance <span>→</span></a>
+  </div>
+  <div class="projects-grid">
+
+    <a href="https://www.behance.net/gallery/247482281/Dashboard-Retail-Analytics-Sales-Management-System" class="project-row reveal" target="_blank" rel="noopener" data-label="Open">
+      <span class="proj-index">01</span>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">Dashboard</span>
+          <span class="proj-tag">Data Visualisation</span>
+          <span class="proj-tag">Retail Analytics</span>
+          <span class="proj-tag">SaaS</span>
+        </div>
+        <div class="proj-title">SmartShop Dashboard — Complex Data, Zero Confusion</div>
+        <p class="proj-hook">Designed a retail analytics and sales management dashboard that turns overwhelming business data into decisions shop owners can make in seconds. KPI cards, interactive charts, inventory tracking — structured so the interface does the thinking, not the user.</p>
+      </div>
+      <div class="proj-right"><span class="proj-platform">Web · Figma</span><div class="proj-arrow">↗</div></div>
+    </a>
+
+    <a href="https://www.behance.net/gallery/244332875/SmartShop-One-App-Best-Price-Smarter-Decisions" class="project-row reveal reveal-delay-1" target="_blank" rel="noopener" data-label="Open">
+      <span class="proj-index">02</span>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">Mobile App</span>
+          <span class="proj-tag">UX Research</span>
+          <span class="proj-tag">Price Comparison</span>
+          <span class="proj-tag">E-Commerce</span>
+        </div>
+        <div class="proj-title">SmartShop Mobile — Ending the Guesswork at Every Price Tag</div>
+        <p class="proj-hook">Designed a mobile app that gives everyday shoppers real-time price comparisons and transparent market rates — from research and personas all the way to a complete design system. Because nobody should overpay just because they didn't know better.</p>
+      </div>
+      <div class="proj-right"><span class="proj-platform">Mobile · Figma</span><div class="proj-arrow">↗</div></div>
+    </a>
+
+    <a href="https://www.behance.net/gallery/244471601/SmartShop-Web-Landing-Page-Design-SaaS-Case-Study" class="project-row reveal reveal-delay-2" target="_blank" rel="noopener" data-label="Open">
+      <span class="proj-index">03</span>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">SaaS · Web</span>
+          <span class="proj-tag">Landing Page</span>
+          <span class="proj-tag">Conversion Design</span>
+          <span class="proj-tag">Responsive</span>
+        </div>
+        <div class="proj-title">SmartShop Web — The Landing Page That Sells Without Selling</div>
+        <p class="proj-hook">Designed a conversion-optimised landing page for a retail management SaaS targeting local shop owners. The challenge: make enterprise-grade software feel approachable to non-technical users — without a single word of jargon.</p>
+      </div>
+      <div class="proj-right"><span class="proj-platform">Web · Figma</span><div class="proj-arrow">↗</div></div>
+    </a>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-inner">
+    <div class="process-header">
+      <span class="section-label reveal">How I Operate</span>
+      <h2 class="section-h2 reveal reveal-delay-1">Five questions<br/>before I open Figma.</h2>
+    </div>
+    <div class="process-grid">
+      <div class="process-step reveal"><span class="ps-num">01</span><div class="ps-title">What's actually happening?</div><div class="ps-question">"What do users do vs. what do they say?"</div><div class="ps-desc">Research, interviews, existing data. I look for the gap between behaviour and stated intent.</div></div>
+      <div class="process-step reveal reveal-delay-1"><span class="ps-num">02</span><div class="ps-title">What's the real problem?</div><div class="ps-question">"Is this the symptom or the cause?"</div><div class="ps-desc">Synthesis and framing. I write the problem statement before touching a tool.</div></div>
+      <div class="process-step reveal reveal-delay-2"><span class="ps-num">03</span><div class="ps-title">What could this be?</div><div class="ps-question">"Volume first, quality second."</div><div class="ps-desc">Ideation, sketches, IA explorations. Kill darlings early. Test early. Iterate fast.</div></div>
+      <div class="process-step reveal reveal-delay-3"><span class="ps-num">04</span><div class="ps-title">Does this work?</div><div class="ps-question">"Would a stranger understand this in 5 seconds?"</div><div class="ps-desc">Prototyping and usability testing. Real users. Real friction. Honest results.</div></div>
+      <div class="process-step reveal reveal-delay-4"><span class="ps-num">05</span><div class="ps-title">Does it hold up?</div><div class="ps-question">"Can a developer build this tomorrow?"</div><div class="ps-desc">High-fidelity refinement, annotated handoff, component documentation. Clean files.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-inner">
+    <div class="skills-header">
+      <span class="section-label reveal">Capabilities</span>
+      <h2 class="section-h2 reveal reveal-delay-1">What I bring<br/>to the table.</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-cluster reveal" data-num="01"><div class="sc-heading">Strategic</div><div class="sc-tagline">"I understand people<br/>before I open Figma."</div><div class="sc-pills"><span class="sc-pill">User Research</span><span class="sc-pill">Empathy Mapping</span><span class="sc-pill">Personas</span><span class="sc-pill">User Flow Design</span><span class="sc-pill">Information Architecture</span><span class="sc-pill">Usability Testing</span><span class="sc-pill">Wireframing</span></div></div>
+      <div class="skill-cluster reveal reveal-delay-1" data-num="02"><div class="sc-heading">Craft</div><div class="sc-tagline">"I design with<br/>the handoff in mind."</div><div class="sc-pills"><span class="sc-pill">High-Fidelity UI</span><span class="sc-pill">Mobile App Design</span><span class="sc-pill">Dashboard Design</span><span class="sc-pill">Components &amp; Layouts</span><span class="sc-pill">Visual Design</span><span class="sc-pill">Design Systems</span><span class="sc-pill">Responsive Design</span></div></div>
+      <div class="skill-cluster reveal reveal-delay-2" data-num="03"><div class="sc-heading">Toolkit</div><div class="sc-tagline">"I work with,<br/>not just alongside."</div><div class="sc-pills"><span class="sc-pill">Figma</span><span class="sc-pill">FigJam</span><span class="sc-pill">Adobe XD</span><span class="sc-pill">Photoshop</span><span class="sc-pill">Illustrator</span><span class="sc-pill">Balsamiq</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-left reveal">
+      <span class="section-label">Background</span>
+      <h2 class="section-h2">The person<br/>behind the pixels.</h2>
+
+    </div>
+    <div class="about-right">
+      <p class="about-body reveal reveal-delay-1">I'm a UI/UX designer based in Coimbatore, India. I hold a <strong>BBA from Dr. G.R. Damodaran College of Arts and Science</strong> (2023) and a <strong>Certification in Graphic Design &amp; UI/UX Design from Buff Institute of Design, Chennai</strong> — completed with an A+ grade in May 2026 — where I built a rigorous foundation in design thinking, user research, and high-fidelity interface design.</p>
+      <p class="about-body reveal reveal-delay-2">Beyond the certification, I've done <strong>freelance work for small businesses</strong> — designing brand visuals, social media creatives, and UI elements that helped them look credible and consistent. I know what it means to design for a real client with a real deadline and a real opinion.</p>
+      <p class="about-body reveal reveal-delay-3">The best products aren't the most beautiful ones — they're the ones that feel inevitable. Every screen I ship goes through the same question: <strong>"Is this the most obvious way to do this?"</strong> If the answer isn't yes, I keep going.</p>
+      <div class="about-tools reveal reveal-delay-4">
+        <div class="about-tools-label">Daily tools</div>
+        <div class="about-tools-row"><span class="tool-chip">Figma</span><span class="tool-chip">FigJam</span><span class="tool-chip">Adobe XD</span><span class="tool-chip">Photoshop</span><span class="tool-chip">Illustrator</span><span class="tool-chip">Balsamiq</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESUME -->
+<section id="resume">
+  <div class="resume-inner">
+    <div class="resume-header">
+      <div>
+        <span class="section-label reveal">Resume</span>
+        <h2 class="section-h2 reveal reveal-delay-1">Experience &amp;<br/>Education.</h2>
+      </div>
+      <a href="venkadesh-resume.pdf" download class="resume-download reveal reveal-delay-2">↓ Download PDF</a>
+    </div>
+    <div class="resume-block-full reveal">
+      <span class="rb-label">Professional Summary</span>
+      <p class="summary-text">UI/UX Designer with hands-on training from Buff Institute of Design, Chennai — skilled in <strong>user research, wireframing, prototyping,</strong> and building intuitive interfaces for mobile and web. Completed an end-to-end product design project (SmartShop) spanning user flows, dashboard design, and landing page creation. Strong foundation in <strong>design thinking, usability principles,</strong> and modern UI patterns. Certified with an A+ grade in Graphic Design &amp; UI/UX Design (May 2026).</p>
+    </div>
+    <div class="resume-grid">
+      <div class="resume-block reveal">
+        <span class="rb-label">Experience</span>
+        <div class="exp-item">
+          <div class="exp-role">UI/UX Designer — SmartShop App Project</div>
+          <div class="exp-org">End-to-End Product Case Study · Nov 2025 – Jan 2026</div>
+          <ul class="exp-bullets">
+            <li>Designed a complete mobile application for real-time product price comparison across platforms</li>
+            <li>Conducted user research; developed personas, empathy maps, and problem statements</li>
+            <li>Built full UX pipeline: user flows, information architecture, wireframes → high-fidelity UI</li>
+            <li>Designed landing page and dashboard maintaining a unified design system</li>
+            <li>Applied usability principles to deliver a simple, intuitive shopping experience</li>
+          </ul>
+        </div>
+        <div class="exp-item">
+          <div class="exp-role">UI/UX Designer — Freelance</div>
+          <div class="exp-org">Small Businesses · Coimbatore · 2025–Present</div>
+          <ul class="exp-bullets">
+            <li>Designed brand visuals, icons, and social media creatives for multiple small business clients</li>
+            <li>Improved client brand identity through clean layouts and responsive UI elements</li>
+          </ul>
+        </div>
+      </div>
+      <div class="resume-block reveal reveal-delay-1">
+        <span class="rb-label">Education &amp; Certifications</span>
+        <div class="edu-item">
+          <div class="edu-degree">Certification in Graphic Design &amp; UI/UX Design</div>
+          <div class="edu-school">Buff Institute of Design · ISO 9001:2015 Certified</div>
+          <div class="edu-school" style="margin-top:2px;font-size:12px;">Grade: <strong style="color:var(--signal)">A+</strong> &nbsp;·&nbsp; Duration: 6 Months &nbsp;·&nbsp; Cert No: BCC1125CBE5010</div>
+          <div class="edu-year">Issued 12 May 2026 · Urappakkam, Tamil Nadu</div>
+        </div>
+        <div class="edu-item"><div class="edu-degree">Bachelor of Business Administration</div><div class="edu-school">Dr. G.R. Damodaran College of Arts and Science</div><div class="edu-year">Graduated 2023</div></div>
+        <div class="edu-item"><div class="edu-degree">Languages</div><div class="edu-school">English &amp; Tamil — Full professional proficiency</div></div>
+      </div>
+    </div>
+    <div class="resume-block-full reveal" style="margin-top:2px">
+      <span class="rb-label">Skills &amp; Tools</span>
+      <div class="rs-cols">
+        <div><div class="rs-col-label">UI Skills</div><div class="rs-tags"><span class="rs-tag">User Research</span><span class="rs-tag">Empathy Mapping</span><span class="rs-tag">Information Architecture</span><span class="rs-tag">Usability Testing</span><span class="rs-tag">Personas</span><span class="rs-tag">User Flow Design</span><span class="rs-tag">Wireframing</span></div></div>
+        <div><div class="rs-col-label">UX Skills</div><div class="rs-tags"><span class="rs-tag">High-Fidelity UI</span><span class="rs-tag">Mobile App Design</span><span class="rs-tag">Components &amp; Layouts</span><span class="rs-tag">Visual Design</span><span class="rs-tag">Dashboard Design</span><span class="rs-tag">Design Systems</span></div></div>
+        <div><div class="rs-col-label">Tools</div><div class="rs-tags"><span class="rs-tag">Figma</span><span class="rs-tag">FigJam</span><span class="rs-tag">Adobe XD</span><span class="rs-tag">Photoshop</span><span class="rs-tag">Illustrator</span><span class="rs-tag">Balsamiq</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <span class="contact-eyebrow reveal">Let's work together</span>
+    <h2 class="contact-h2 reveal reveal-delay-1">Let's make<br/>something<br/>worth using.</h2>
+    <p class="contact-sub reveal reveal-delay-2">I'm currently open to full-time UX roles and freelance projects. If you're building something users will actually care about, I'd like to hear about it.</p>
+    <div class="contact-actions reveal reveal-delay-3">
+      <a href="mailto:venkadesh.uiux5353@gmail.com" class="contact-link primary-link">Send a message</a>
+      <a href="#resume" class="contact-link">View Resume</a>
+      <a href="venkadesh-resume.pdf" download class="contact-link">Download PDF</a>
+      <a href="https://www.behance.net/venkadeshg" class="contact-link" target="_blank" rel="noopener">Behance</a>
+      <a href="https://linkedin.com/in/venkadesh-ganesan-267134273/" class="contact-link" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left"><strong>Venkadesh G</strong> — Designed &amp; built with precision · Coimbatore, India · 2026</div>
+  <div class="footer-right">
+    <a href="mailto:venkadesh.uiux5353@gmail.com" class="footer-link">Email</a>
+    <a href="https://linkedin.com/in/venkadesh-ganesan-267134273/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://www.behance.net/venkadeshg" class="footer-link" target="_blank" rel="noopener">Behance</a>
+    <a href="venkadesh-resume.pdf" download class="footer-link">Resume</a>
+  </div>
+</footer>
+
+<script>
+  // CURSOR — hover devices only
+  const canHover = window.matchMedia('(hover: hover)').matches;
+  if (canHover) {
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    const label = document.getElementById('cursor-label');
+    let mx = -200, my = -200, rx = -200, ry = -200;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function tick() {
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      label.style.left = (rx + 22) + 'px'; label.style.top = (ry - 6) + 'px';
+      requestAnimationFrame(tick);
+    })();
+    document.querySelectorAll('a, button, .project-row, .process-step, .skill-cluster').forEach(el => {
+      const lbl = el.dataset.label || (el.tagName === 'A' && el.href && !el.href.startsWith('mailto') && !el.href.startsWith('#') ? 'Open' : 'Select');
+      el.addEventListener('mouseenter', () => { document.body.classList.add('cursor-hover'); label.textContent = lbl; });
+      el.addEventListener('mouseleave', () => { document.body.classList.remove('cursor-hover'); });
+    });
+  } else {
+    document.getElementById('cursor').style.display = 'none';
+  }
+
+  // SCROLL REVEAL
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // NAV SOLID ON SCROLL
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY > 80;
+    nav.style.background = scrolled ? 'rgba(14,14,14,0.97)' : 'linear-gradient(to bottom, rgba(14,14,14,0.95) 0%, transparent 100%)';
+    nav.style.backdropFilter = scrolled ? 'blur(12px)' : 'none';
+    nav.style.webkitBackdropFilter = scrolled ? 'blur(12px)' : 'none';
+    nav.style.borderBottom = scrolled ? '1px solid #2E2E2E' : 'none';
+  }, { passive: true });
+</script>
+</body>
+</html>
